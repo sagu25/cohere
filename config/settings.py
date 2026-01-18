@@ -14,6 +14,10 @@ GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
 
+# Cohere API Configuration (for embeddings)
+COHERE_API_KEY = os.getenv("COHERE_API_KEY")
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "embed-english-v3.0")
+
 # Common Configuration
 TEMPERATURE = float(os.getenv("TEMPERATURE", "0.7"))
 

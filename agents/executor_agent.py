@@ -66,6 +66,9 @@ class ExecutorAgent:
         unique_suffix = datetime.now().strftime('%Y%m%d-%H%M%S') + f"-{random.randint(100,999)}"
         candidate_id = f"CAND-{candidate_name[:4].upper()}-{unique_suffix}"
 
+        # Generate unique email
+        unique_email = f"{candidate_name.lower().replace(' ', '.')}.{unique_suffix}@example.com"
+
         # SQLite compatible upsert syntax
         query = """
             INSERT INTO candidates (candidate_id, name, email, location, resume_attached, status)
@@ -82,7 +85,7 @@ class ExecutorAgent:
             db.execute_query(query, {
                 "candidate_id": candidate_id,
                 "name": verification.get("name", candidate_data.get("name", "Unknown")),
-                "email": verification.get("email", candidate_data.get("email", "unknown@example.com")),
+                "email": unique_email,
                 "location": verification.get("location", candidate_data.get("location", "Unknown")),
                 "resume_attached": candidate_data.get("resume_attached", False),
                 "status": "interview_scheduled"
