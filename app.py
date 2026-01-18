@@ -135,23 +135,28 @@ with tab1:
         )
 
     with col2:
-        candidate_name = st.text_input("Candidate Name", value="Raja")
+        candidate_name = st.text_input("Candidate Name", placeholder="Enter candidate name (e.g., Priya, John)")
 
     # Build request
     if template == "Custom Request":
         user_request = st.text_area(
             "Enter your recruitment request:",
             height=100,
-            placeholder="Example: Find candidate data for Raja. He's applying for SOE-1 Software Development Engineer position in Bangalore. Compute his compensation based on our salary bands and schedule an interview."
+            placeholder="Example: Process candidate Priya for SOE-1 position in Bangalore. Compute compensation and schedule interview."
         )
     else:
-        user_request = template.replace("[Name]", candidate_name)
+        if candidate_name:
+            user_request = template.replace("[Name]", candidate_name)
+        else:
+            user_request = template  # Keep [Name] placeholder if no name entered
         st.text_area("Request:", value=user_request, height=100, disabled=True)
 
     # Process button
     if st.button("🚀 Process Request", type="primary", disabled=st.session_state.processing):
         if not user_request.strip():
             st.warning("Please enter a recruitment request.")
+        elif "[Name]" in user_request:
+            st.warning("Please enter a candidate name.")
         else:
             st.session_state.processing = True
 

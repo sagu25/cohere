@@ -113,16 +113,54 @@ class CoordinatorAgent:
         """Fetch candidate data from ATS (or create placeholder)"""
         objective = task.get("objective", "")
 
-        # Try to extract candidate name from objective
-        # For demo purposes, return placeholder data
+        # Extract candidate name from objective
+        candidate_name = self._extract_candidate_name(objective)
+        location = self._extract_location(task)
+
+        # Generate email from name
+        email = f"{candidate_name.lower().replace(' ', '.')}@example.com"
+
         return {
-            "candidate_id": "CAND-2025-001",
-            "name": "Raja",
-            "email": "raja@example.com",
-            "location": self._extract_location(task),
+            "candidate_id": f"CAND-{candidate_name[:4].upper()}-NEW",
+            "name": candidate_name,
+            "email": email,
+            "location": location,
             "resume_attached": True,
             "status": "screening"
         }
+
+    def _extract_candidate_name(self, text: str) -> str:
+        """Extract candidate name from text"""
+        import re
+        text_lower = text.lower()
+
+        # Common patterns to find names
+        patterns = [
+            r"candidate\s+(?:named?\s+)?([A-Za-z]+)",  # "candidate Priya" or "candidate named Priya"
+            r"for\s+([A-Za-z]+)\s+(?:for|applying|position)",  # "for Priya for position"
+            r"interview\s+for\s+([A-Za-z]+)",  # "interview for Priya"
+            r"process\s+(?:candidate\s+)?([A-Za-z]+)",  # "process candidate Priya" or "process Priya"
+            r"schedule.*for\s+([A-Za-z]+)",  # "schedule interview for Priya"
+            r"find\s+(?:candidate\s+)?([A-Za-z]+)",  # "find candidate Priya"
+        ]
+
+        for pattern in patterns:
+            match = re.search(pattern, text_lower)
+            if match:
+                name = match.group(1).capitalize()
+                # Filter out common non-name words
+                if name.lower() not in ["soe", "position", "interview", "technical", "the", "a", "an"]:
+                    return name
+
+        # Fallback: look for capitalized words that might be names
+        words = text.split()
+        for word in words:
+            clean_word = re.sub(r'[^A-Za-z]', '', word)
+            if clean_word and clean_word[0].isupper() and len(clean_word) > 2:
+                if clean_word.lower() not in ["soe", "bangalore", "mumbai", "delhi", "hyderabad", "pune", "process", "schedule", "interview", "position", "candidate", "software", "engineer"]:
+                    return clean_word
+
+        return "Candidate"  # Default fallback
 
     def _query_policies(self, policy_types: list) -> list:
         """Query policies using RAG"""
